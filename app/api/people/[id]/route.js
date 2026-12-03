@@ -21,6 +21,20 @@ export async function PATCH(request, { params }) {
     if (!name) return Response.json({ error: 'A name is required.' }, { status: 400 });
     data.name = name;
   }
+  if (body.email !== undefined) {
+    const email = String(body.email).toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return Response.json({ error: 'That is not a valid email address.' }, { status: 400 });
+    }
+    if (target.role === 'CEO' && user.role !== 'CEO') {
+      return Response.json({ error: 'Only the CEO can change that email.' }, { status: 403 });
+    }
+    if (email !== target.email) {
+      const clash = await prisma.user.findUnique({ where: { email } });
+      if (clash) return Response.json({ error: 'That email is already on the books.' }, { status: 409 });
+      data.email = email;
+    }
+  }
   if (body.department !== undefined) data.department = String(body.department).trim() || null;
   if (body.employmentType !== undefined) {
     if (!EMPLOYMENT_TYPES.includes(body.employmentType)) {

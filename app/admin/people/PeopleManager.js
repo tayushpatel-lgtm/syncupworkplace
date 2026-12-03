@@ -137,6 +137,7 @@ export default function PeopleManager({
   function changedFields() {
     const out = {};
     if (draft.name !== editing.name) out.name = draft.name;
+    if (draft.email.trim().toLowerCase() !== editing.email) out.email = draft.email;
     if (draft.department !== editing.department) out.department = draft.department;
     if (draft.title !== editing.title) out.title = draft.title;
     if (draft.role !== editing.role) out.role = draft.role;
@@ -394,6 +395,22 @@ export default function PeopleManager({
                   placeholder="Developer"
                 />
               </div>
+            </div>
+
+            <div style={{ marginTop: 18 }}>
+              <label className="field-label">EMAIL</label>
+              <input
+                className="input"
+                type="email"
+                value={draft.email}
+                disabled={editing.role === 'CEO' && !isCeo}
+                onChange={(e) => setDraft({ ...draft, email: e.target.value })}
+                autoComplete="off"
+                required
+              />
+              <p className="hint" style={{ fontSize: 12 }}>
+                What they sign in with. Their password stays the same.
+              </p>
             </div>
 
             <div className="grid-2" style={{ gap: 18, marginTop: 18 }}>
