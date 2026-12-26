@@ -1904,7 +1904,7 @@ a {
 
 /* Right rail: a third column on wide screens, a floating card below that. */
 @media (min-width: 1360px) {
-  .app-shell {
+  .app-shell:has(> .war-rail) {
     grid-template-columns: 260px minmax(0, 1fr) 236px;
   }
 }
