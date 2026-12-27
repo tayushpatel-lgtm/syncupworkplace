@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../../lib/db';
 import { apiUser } from '../../../../lib/auth';
+import { unfinishedTaskCount } from '../../../../lib/offboard';
 
 const ROLES = ['EMPLOYEE', 'ADMIN', 'CEO'];
 const EMPLOYMENT_TYPES = ['FULL_TIME', 'INTERN', 'FREELANCER'];
@@ -76,6 +77,13 @@ export async function PATCH(request, { params }) {
       return Response.json({ error: 'Only the CEO can do that.' }, { status: 403 });
     }
     data.active = !!body.active;
+    // Leaving with work in hand goes through ./tasks, which decides where it goes.
+    if (target.active && !data.active && (await unfinishedTaskCount(id)) > 0) {
+      return Response.json(
+        { error: `${target.name} still has unfinished tasks. Transfer or delete them first.` },
+        { status: 409 },
+      );
+    }
   }
 
   if (body.mustChangePassword !== undefined) {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { api, page, loginAsCeo, createPerson } from './helpers.js';
 
-const EMPLOYEE_PAGES = ['/', '/tasks', '/apps', '/apps/passwords', '/calendar', '/leave', '/holidays'];
+const EMPLOYEE_PAGES = ['/', '/tasks', '/training', '/apps', '/apps/passwords', '/calendar', '/leave', '/holidays'];
 const ADMIN_PAGES = [
   '/admin',
   '/admin/reports',
@@ -9,6 +9,7 @@ const ADMIN_PAGES = [
   '/admin/attendance',
   '/admin/people',
   '/admin/tasks',
+  '/admin/training',
   '/admin/leave',
   '/admin/insights',
   '/admin/passwords',

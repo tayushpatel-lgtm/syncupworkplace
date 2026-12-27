@@ -86,6 +86,13 @@ enum OnboardingStepKind {
   SLACK_ID
 }
 
+enum TrainingKind {
+  /// Something to do, ticked off when done.
+  TASK
+  /// A YouTube video, finished by writing what was learnt.
+  VIDEO
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -137,6 +144,8 @@ model User {
   mcpTokens          McpToken[]           @relation("McpTokenOwner")
   oauthCodes         OAuthCode[]
   sessionAudits      SessionAuditLog[]    @relation("SessionAuditActor")
+  createdTraining    TrainingModule[]
+  trainingProgress   TrainingProgress[]
 
   @@index([active])
 }
@@ -244,6 +253,38 @@ model OnboardingProgress {
   step OnboardingStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
 
   @@unique([userId, stepId])
+}
+
+/// One item on the Training page. No department means everyone gets it.
+model TrainingModule {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  kind        TrainingKind @default(TASK)
+  videoUrl    String?
+  department  String?
+  order       Int          @default(0)
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  createdBy User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  progress  TrainingProgress[]
+
+  @@index([department])
+}
+
+model TrainingProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  moduleId    String
+  /// What they wrote after a video. Null for a task.
+  learned     String?
+  completedAt DateTime @default(now())
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module TrainingModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleId])
 }
 
 /// One row per person per calendar day.
