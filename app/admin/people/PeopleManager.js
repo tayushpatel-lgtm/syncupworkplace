@@ -50,6 +50,7 @@ export default function PeopleManager({
   departments,
   currentUserId,
   isCeo,
+  passwords,
 }) {
   const router = useRouter();
   const [form, setForm] = useState(BLANK);
@@ -88,7 +89,11 @@ export default function PeopleManager({
       setError(data.error || 'Could not add that person.');
       return;
     }
-    setNotice(`${form.name} can sign in with ${form.email} as both email and password.`);
+    setNotice(
+      passwords
+        ? `${form.name} can sign in with ${form.email} as both email and password.`
+        : `${form.name} can sign in with Google as ${form.email}.`,
+    );
     setForm(BLANK);
     router.refresh();
   }
@@ -205,9 +210,9 @@ export default function PeopleManager({
           <div>
             <h2>Add someone</h2>
             <p>
-              They sign in with their email as both the username and the starting password, and
-              have to set their own before they reach anything else — the onboarding checklist
-              included.
+              {passwords
+                ? 'They sign in with their email as both the username and the starting password, and have to set their own before they reach anything else — the onboarding checklist included.'
+                : 'They sign in with Google, using this email.'}
             </p>
           </div>
         </div>
@@ -342,7 +347,7 @@ export default function PeopleManager({
                 <td className="num right">
                   <div className="row end" style={{ gap: 8 }}>
                     {!p.active && <span className="chip">inactive</span>}
-                    {p.mustChangePassword && <span className="chip amber">new password due</span>}
+                    {passwords && p.mustChangePassword && <span className="chip amber">new password due</span>}
                     <span className={`chip ${assignmentCap > 0 && p.openTasks >= assignmentCap ? 'red' : ''}`}>
                       {p.openTasks}
                     </span>
@@ -396,7 +401,7 @@ export default function PeopleManager({
                 required
               />
               <p className="hint" style={{ fontSize: 12 }}>
-                What they sign in with. Their password stays the same.
+                {passwords ? 'What they sign in with. Their password stays the same.' : 'The Google account they sign in with.'}
               </p>
             </div>
 
@@ -481,29 +486,35 @@ export default function PeopleManager({
 
             <div className="divider" />
 
-            <div className="row" style={{ gap: 13, alignItems: 'flex-start' }}>
-              <Switch
-                checked={draft.mustChangePassword}
-                onChange={(next) => setDraft({ ...draft, mustChangePassword: next })}
-                title="Force a new password on their next sign-in"
-              />
-              <div>
-                <b style={{ fontSize: 15, fontWeight: 500 }}>Change password on next sign-in</b>
-                <small style={{ display: 'block', marginTop: 4, color: 'var(--muted)', lineHeight: 1.5 }}>
-                  They land on a &quot;set your own password&quot; screen before anything else. Clears
-                  itself once they do.
-                </small>
-              </div>
-            </div>
+            {passwords && (
+              <>
+                <div className="row" style={{ gap: 13, alignItems: 'flex-start' }}>
+                  <Switch
+                    checked={draft.mustChangePassword}
+                    onChange={(next) => setDraft({ ...draft, mustChangePassword: next })}
+                    title="Force a new password on their next sign-in"
+                  />
+                  <div>
+                    <b style={{ fontSize: 15, fontWeight: 500 }}>Change password on next sign-in</b>
+                    <small style={{ display: 'block', marginTop: 4, color: 'var(--muted)', lineHeight: 1.5 }}>
+                      They land on a &quot;set your own password&quot; screen before anything else. Clears
+                      itself once they do.
+                    </small>
+                  </div>
+                </div>
 
-            <div className="divider" />
+                <div className="divider" />
+              </>
+            )}
 
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8 }}>
-                <button type="button" className="btn btn-sm" onClick={openPassword}>
-                  <Icon.key width={13} height={13} />
-                  Set a password
-                </button>
+                {passwords && (
+                  <button type="button" className="btn btn-sm" onClick={openPassword}>
+                    <Icon.key width={13} height={13} />
+                    Set a password
+                  </button>
+                )}
                 {!editing.active && (
                   <button
                     type="button"

@@ -5,7 +5,7 @@ import { useRouter } from '../../lib/useRouter';
 import { Icon } from '../../components/Icons';
 import { PageHead, Card } from '../../components/ui';
 
-export default function AccountForm({ name, email, role, department, slackUserId }) {
+export default function AccountForm({ name, email, role, department, slackUserId, passwords }) {
   const router = useRouter();
   const [value, setValue] = useState(slackUserId);
   const [busy, setBusy] = useState(false);
@@ -91,7 +91,7 @@ export default function AccountForm({ name, email, role, department, slackUserId
         {notice && <p className="notice-line">{notice}</p>}
       </Card>
 
-      <Card glyph="key" title="Change your password" description="Pick a new one whenever you like — no need to wait for it to be forced on you.">
+      {passwords && <Card glyph="key" title="Change your password" description="Pick a new one whenever you like — no need to wait for it to be forced on you.">
         <form onSubmit={savePassword}>
           <div className="grid-2" style={{ gap: 18 }}>
             <div>
@@ -128,7 +128,7 @@ export default function AccountForm({ name, email, role, department, slackUserId
           {pwError && <p className="error-line">{pwError}</p>}
           {pwNotice && <p className="notice-line">{pwNotice}</p>}
         </form>
-      </Card>
+      </Card>}
     </>
   );
 }

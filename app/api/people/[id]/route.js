@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../../lib/db';
 import { apiUser } from '../../../../lib/auth';
+import { passwordLoginEnabled } from '../../../../lib/google-login';
 import { unfinishedTaskCount } from '../../../../lib/offboard';
 
 const ROLES = ['EMPLOYEE', 'ADMIN', 'CEO'];
@@ -86,6 +87,9 @@ export async function PATCH(request, { params }) {
     }
   }
 
+  if ((body.mustChangePassword !== undefined || body.password !== undefined) && !passwordLoginEnabled()) {
+    return Response.json({ error: 'Passwords are off. Sign in with Google.' }, { status: 403 });
+  }
   if (body.mustChangePassword !== undefined) {
     if (target.role === 'CEO' && user.role !== 'CEO') {
       return Response.json({ error: 'Only the CEO can do that.' }, { status: 403 });

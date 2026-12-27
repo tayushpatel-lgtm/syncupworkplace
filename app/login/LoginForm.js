@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from '../../lib/useRouter';
 import { Icon } from '../../components/Icons';
+import GoogleButton from './GoogleButton';
 
-export default function LoginForm({ next = '/' }) {
+export default function LoginForm({ next = '/', google = false, passwords = true, problem = '' }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,12 +33,16 @@ export default function LoginForm({ next = '/' }) {
 
   return (
     <div className="auth-screen">
-      <form className="auth-card" onSubmit={submit}>
+      <div className="auth-card">
         <div className="brand">
           <b>SYNCUP</b>
           <span>SIGN IN</span>
         </div>
 
+        {problem && <p className="error-line" role="alert">{problem}</p>}
+        {google && <GoogleButton next={next} style={{ width: '100%', marginBottom: passwords ? 24 : 0 }} />}
+
+        {passwords && <form onSubmit={submit}>
         <label className="field-label" htmlFor="email">
           WORK EMAIL
         </label>
@@ -71,7 +76,8 @@ export default function LoginForm({ next = '/' }) {
         </button>
 
         {error && <p className="error-line">{error}</p>}
-      </form>
+        </form>}
+      </div>
     </div>
   );
 }

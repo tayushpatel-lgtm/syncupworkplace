@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { requireUser } from '../../lib/auth';
+import { passwordLoginEnabled } from '../../lib/google-login';
 import ChangePasswordForm from './ChangePasswordForm';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function ChangePasswordPage() {
   const user = await requireUser({ skipPasswordGate: true, skipOnboardingGate: true });
-  if (!user.mustChangePassword) redirect('/');
+  if (!user.mustChangePassword || !passwordLoginEnabled()) redirect('/');
 
   return <ChangePasswordForm name={user.name} />;
 }

@@ -1,9 +1,12 @@
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../../lib/db';
+import { passwordLoginEnabled } from '../../../../lib/google-login';
 import { signSession, sessionCookie } from '../../../../lib/session';
 
 export async function POST(request) {
+  if (!passwordLoginEnabled()) return Response.json({ error: 'Passwords are off. Sign in with Google.' }, { status: 403 });
+
   const { email, password } = await request.json().catch(() => ({}));
   if (!email || !password) {
     return Response.json({ error: 'Email and password are required.' }, { status: 400 });
