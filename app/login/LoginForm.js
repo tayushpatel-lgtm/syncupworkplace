@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { notify } from '../../lib/notify';
 import { useRouter } from '../../lib/useRouter';
+import GoogleButton from './GoogleButton';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -19,7 +20,7 @@ import {
   InputGroupInput,
 } from '@/components/ui/input-group';
 
-export default function LoginForm({ next = '/' }) {
+export default function LoginForm({ next = '/', google = false, passwords = true, problem = '' }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -61,7 +62,13 @@ export default function LoginForm({ next = '/' }) {
         </CardHeader>
 
         <CardContent className="px-8 pt-8 pb-10">
-          <form onSubmit={submit}>
+          {problem && (
+            <p className="error-line" role="alert" style={{ margin: '0 0 18px' }}>
+              {problem}
+            </p>
+          )}
+          {google && <GoogleButton next={next} style={{ width: '100%', marginBottom: passwords ? 24 : 0 }} />}
+          {passwords && <form onSubmit={submit}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email" className="text-sm font-medium capitalize">
@@ -118,7 +125,7 @@ export default function LoginForm({ next = '/' }) {
                 {busy ? 'Logging in…' : 'Log in'}
               </Button>
             </FieldGroup>
-          </form>
+          </form>}
         </CardContent>
       </Card>
     </div>

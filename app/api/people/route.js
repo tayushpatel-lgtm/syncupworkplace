@@ -1,6 +1,8 @@
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../lib/db';
 import { apiUser } from '../../../lib/auth';
+import { passwordLoginEnabled } from '../../../lib/google-login';
 import { accrueIfDue } from '../../../lib/leave';
 
 const ROLES = ['EMPLOYEE', 'ADMIN', 'CEO'];
@@ -27,12 +29,14 @@ export async function POST(request) {
 
   // Everyone starts with their email as their password and has to pick their
   // own on first login — nobody hands out a password someone else chose.
+  // With passwords off they use Google, so nothing guessable is stored.
+  const passwords = passwordLoginEnabled();
   const created = await prisma.user.create({
     data: {
       name,
       email,
-      passwordHash: await bcrypt.hash(email, 10),
-      mustChangePassword: true,
+      passwordHash: await bcrypt.hash(passwords ? email : randomBytes(32).toString('base64url'), 10),
+      mustChangePassword: passwords,
       role,
       employmentType,
       department: String(body.department || '').trim() || null,

@@ -2,6 +2,7 @@ import { requireAdmin } from '../../../lib/auth';
 import { prisma } from '../../../lib/db';
 import { getSettings, capLabel } from '../../../lib/settings';
 import { UNFINISHED } from '../../../lib/offboard';
+import { passwordLoginEnabled } from '../../../lib/google-login';
 import Shell from '../../../components/Shell';
 import { PageHead } from '../../../components/ui';
 import PeopleManager from './PeopleManager';
@@ -73,6 +74,7 @@ export default async function PeoplePage() {
         departments={settings.departments}
         currentUserId={user.id}
         isCeo={user.role === 'CEO'}
+        passwords={passwordLoginEnabled()}
       />
     </Shell>
   );
