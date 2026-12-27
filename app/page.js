@@ -1,4 +1,5 @@
 import { requireUser } from '../lib/auth';
+import { tracksAttendance } from '../lib/attendance-exempt';
 import { prisma } from '../lib/db';
 import { getSettings, checkInDeadline, holidayKeySet } from '../lib/settings';
 import { reconcileSessions, dayTotals, getAttendance, getPlan, buildPlan } from '../lib/day';
@@ -19,7 +20,9 @@ export default async function MyDayPage() {
   const attendance = await getAttendance(user.id, key);
   // Someone who checked in earlier gets the plan refreshed, so tasks assigned
   // during the day still land on it.
-  if (attendance?.checkInAt) await buildPlan(user, key, settings);
+  // Someone who keeps no attendance never checks in, so they get it on every visit.
+  const tracked = tracksAttendance(user);
+  if (attendance?.checkInAt || !tracked) await buildPlan(user, key, settings);
 
   const holidays = await holidayKeySet(key, key);
   const [plan, totals, report, openTasks] = await Promise.all([
@@ -33,6 +36,7 @@ export default async function MyDayPage() {
     <Shell user={user}>
       <MyDay
         user={user}
+        tracked={tracked}
         dayKey={key}
         dayLabel={formatDayLabel(key, { weekday: 'long', year: 'numeric' })}
         workingDay={isWorkingDay(key, settings.workingDays, new Set(holidays.keys()))}

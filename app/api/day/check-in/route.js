@@ -1,10 +1,13 @@
 import { apiUser } from '../../../../lib/auth';
+import { attendanceBlocked } from '../../../../lib/attendance-exempt';
 import { checkIn, getPlan } from '../../../../lib/day';
 import { dayKey } from '../../../../lib/dates';
 
 export async function POST() {
   const { user, error } = await apiUser();
   if (error) return error;
+  const blocked = attendanceBlocked(user);
+  if (blocked) return blocked;
 
   const key = dayKey();
   const attendance = await checkIn(user, key);

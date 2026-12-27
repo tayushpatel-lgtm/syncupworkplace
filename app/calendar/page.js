@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireUser } from '../../lib/auth';
+import { tracksAttendance } from '../../lib/attendance-exempt';
 import { prisma } from '../../lib/db';
 import { getSettings, holidayKeySet, presentThresholdMinutes } from '../../lib/settings';
 import { dayKey, weekday, isWorkingDay, formatDuration } from '../../lib/dates';
@@ -25,6 +26,7 @@ function shiftMonth(month, delta) {
 
 export default async function CalendarPage({ searchParams }) {
   const user = await requireUser();
+  const tracked = tracksAttendance(user);
   const settings = await getSettings();
   const params = await searchParams;
 
@@ -116,8 +118,8 @@ export default async function CalendarPage({ searchParams }) {
       working,
       onLeave,
       holiday: holidays.get(key) || null,
-      present: !!record?.checkInAt && (isToday || met),
-      short: !!record?.checkInAt && !isToday && !met,
+      present: tracked && !!record?.checkInAt && (isToday || met),
+      short: tracked && !!record?.checkInAt && !isToday && !met,
       late: !!record?.late,
       minutes,
       isToday,
@@ -143,6 +145,7 @@ export default async function CalendarPage({ searchParams }) {
         </Link>
       </PageHead>
 
+      {tracked && (
       <div className="grid-4" style={{ marginBottom: 22 }}>
         <Stat label="DAYS PRESENT" value={presentCount} sub={`of ${expected} expected so far`} focus />
         <Stat label="ATTENDANCE" value={`${attendancePct}%`} sub="working days only" />
@@ -153,6 +156,7 @@ export default async function CalendarPage({ searchParams }) {
         />
         <Stat label="HOURS RECORDED" value={formatDuration(totalMinutes)} sub="work time only" />
       </div>
+      )}
 
       <Card>
         <div className="cal-grid" style={{ marginBottom: 8 }}>
@@ -189,7 +193,8 @@ export default async function CalendarPage({ searchParams }) {
                     </span>
                   </>
                 )}
-                {!cell.holiday &&
+                {tracked &&
+                  !cell.holiday &&
                   !cell.onLeave &&
                   !cell.present &&
                   !cell.short &&
@@ -201,12 +206,16 @@ export default async function CalendarPage({ searchParams }) {
         </div>
 
         <div className="row" style={{ marginTop: 20, gap: 20 }}>
-          <span className="legend">
-            <span className="cal-dot" /> present
-          </span>
-          <span className="legend">
-            <span className="cal-dot" style={{ background: 'var(--amber)' }} /> late
-          </span>
+          {tracked && (
+            <>
+              <span className="legend">
+                <span className="cal-dot" /> present
+              </span>
+              <span className="legend">
+                <span className="cal-dot" style={{ background: 'var(--amber)' }} /> late
+              </span>
+            </>
+          )}
           <span className="legend muted">shaded cells are outside the working week</span>
         </div>
       </Card>

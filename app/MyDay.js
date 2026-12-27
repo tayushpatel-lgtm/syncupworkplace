@@ -145,6 +145,7 @@ function CheckOutPopup({ items, setItems, notes, setNotes, reportRequired, busy,
 export default function MyDay(props) {
   const {
     user,
+    tracked = true,
     dayLabel,
     workingDay,
     holidayName,
@@ -336,7 +337,7 @@ export default function MyDay(props) {
 
   // ---------------------------------------------------------------- Not a working day
 
-  if (!workingDay && !checkedIn) {
+  if (tracked && !workingDay && !checkedIn) {
     return (
       <>
         <PageHead title="My day" subtitle={dayLabel} />
@@ -361,7 +362,7 @@ export default function MyDay(props) {
 
   // ---------------------------------------------------------------- Before check-in
 
-  if (!checkedIn) {
+  if (tracked && !checkedIn) {
     return (
       <>
         <PageHead title="My day" subtitle={dayLabel} />
@@ -391,7 +392,7 @@ export default function MyDay(props) {
   // A safety net, not the normal path — the check-in popup already requires at least one
   // point. This only ever catches a day that went empty later (everything got dropped).
 
-  if (!checkedOut && plan.length === 0) {
+  if (tracked && !checkedOut && plan.length === 0) {
     return (
       <>
         <PageHead title="My day" subtitle={dayLabel}>
@@ -427,10 +428,11 @@ export default function MyDay(props) {
   return (
     <>
       <PageHead title="My day" subtitle={dayLabel}>
-        {late && <span className="chip amber">late arrival</span>}
-        {checkedOut && <span className="chip green">day closed</span>}
+        {tracked && late && <span className="chip amber">late arrival</span>}
+        {tracked && checkedOut && <span className="chip green">day closed</span>}
       </PageHead>
 
+      {tracked && (
       <Card>
         <div className="timer">
           <div>
@@ -490,6 +492,7 @@ export default function MyDay(props) {
         </div>
         {error && <p className="error-line">{error}</p>}
       </Card>
+      )}
 
       <Card
         glyph="clipboard"
@@ -558,8 +561,10 @@ export default function MyDay(props) {
             Add
           </button>
         </form>
+        {!tracked && error && <p className="error-line">{error}</p>}
       </Card>
 
+      {tracked && (
       <Card
         glyph="edit"
         title="End of day"
@@ -610,6 +615,7 @@ export default function MyDay(props) {
           </p>
         )}
       </Card>
+      )}
 
       {checkOutPopup}
     </>
