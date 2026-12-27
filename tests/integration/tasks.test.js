@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { api, loginAsCeo, createPerson, testDb } from './helpers.js';
+import { dayKey, shiftDay } from '../../lib/dates';
 
 describe('tasks', () => {
   let ceoCookie;
@@ -247,7 +248,7 @@ describe('tasks', () => {
         body: {
           title: 'Future daily',
           assigneeId: person.id,
-          dueDate: '2026-12-01',
+          dueDate: shiftDay(dayKey(), 30),
           repeat: 'DAILY',
         },
       });
@@ -264,7 +265,7 @@ describe('tasks', () => {
         body: {
           title: 'One-off later',
           assigneeId: person.id,
-          dueDate: '2026-12-01',
+          dueDate: shiftDay(dayKey(), 30),
         },
       });
       await api('/api/day/check-in', { method: 'POST', cookie: person.cookie });
