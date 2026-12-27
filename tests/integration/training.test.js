@@ -49,6 +49,15 @@ describe('training', () => {
     expect(undo.status).toBe(400);
   });
 
+  it('takes a written answer of any length, but not an empty one', async () => {
+    const { json } = await add({ title: 'Rate it', kind: 'QUESTION' });
+    expect((await finish(json.id, tech, { learned: '  ' })).status).toBe(400);
+    expect((await finish(json.id, tech, { learned: '10' })).status).toBe(200);
+    const row = await testDb.trainingProgress.findFirst({ where: { moduleId: json.id, userId: tech.id } });
+    expect(row.learned).toBe('10');
+    expect((await page('/training', { cookie: tech.cookie })).text).toContain('Rate it');
+  });
+
   it('ticks and unticks a task', async () => {
     const { json } = await add({ title: 'Tick me', kind: 'TASK' });
     const count = () => testDb.trainingProgress.count({ where: { moduleId: json.id } });
