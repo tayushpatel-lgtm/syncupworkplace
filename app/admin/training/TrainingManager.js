@@ -8,6 +8,8 @@ import { Card, Empty, Modal, Person } from '../../../components/ui';
 import DepartmentPicker from '../../../components/DepartmentPicker';
 import VideoPreview from '../../../components/VideoPreview';
 
+const KIND_LABEL = { TASK: 'Task', VIDEO: 'Video', QUESTION: 'Written answer' };
+
 const BLANK = { title: '', description: '', kind: 'TASK', videoUrl: '', department: '' };
 
 async function call(url, method, body) {
@@ -56,6 +58,7 @@ function ModuleForm({ initial = BLANK, departments, submitLabel, onSubmit, onCan
           <select className="select" value={form.kind} onChange={(e) => set({ kind: e.target.value })}>
             <option value="TASK">Task</option>
             <option value="VIDEO">YouTube video</option>
+            <option value="QUESTION">Written answer</option>
           </select>
         </div>
         <div>
@@ -157,7 +160,7 @@ export default function TrainingManager({ modules, team, departments }) {
 
   return (
     <>
-      <Card glyph="plus" title="Add a module" description="A task to tick off, or a YouTube video to watch.">
+      <Card glyph="plus" title="Add a module" description="A task to tick off, a YouTube video to watch, or a question to answer in writing.">
         <ModuleForm
           departments={departments}
           submitLabel="Add module"
@@ -175,7 +178,7 @@ export default function TrainingManager({ modules, team, departments }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <b>{m.title}</b>
                   <small>
-                    {m.kind === 'VIDEO' ? 'Video' : 'Task'} · {m.department || 'Everyone'} · {finishedBy(m.id)}
+                    {KIND_LABEL[m.kind]} · {m.department || 'Everyone'} · {finishedBy(m.id)}
                   </small>
                 </div>
                 <button className="btn-icon" onClick={() => setEditing(m)} title="Edit" aria-label={`Edit ${m.title}`}>

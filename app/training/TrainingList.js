@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from '../../lib/useRouter';
-import { MIN_LEARNED_WORDS, countWords } from '../../lib/training';
+import { countWords, minWords } from '../../lib/training';
 import { Icon } from '../../components/Icons';
 import VideoPreview from '../../components/VideoPreview';
 
@@ -56,12 +56,15 @@ function TypedOnly({ id, value, onChange, onBlocked }) {
   );
 }
 
-function VideoItem({ item }) {
+/** A video or a question: both are finished by writing something. */
+function WrittenItem({ item }) {
   const router = useRouter();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const words = countWords(text);
+  const needed = minWords(item.kind);
+  const video = item.kind === 'VIDEO';
 
   async function finish(e) {
     e.preventDefault();
@@ -81,13 +84,15 @@ function VideoItem({ item }) {
           {item.done && <span className="chip green">done</span>}
         </div>
         {item.description && <small style={{ whiteSpace: 'pre-wrap' }}>{item.description}</small>}
-        <div style={{ marginTop: 14 }}>
-          <VideoPreview url={item.videoUrl} title={item.title} />
-        </div>
+        {video && (
+          <div style={{ marginTop: 14 }}>
+            <VideoPreview url={item.videoUrl} title={item.title} />
+          </div>
+        )}
 
         {item.done ? (
           <div style={{ marginTop: 16, maxWidth: 560 }}>
-            <span className="field-label">What you learnt</span>
+            <span className="field-label">{video ? 'What you learnt' : 'Your answer'}</span>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
               {item.learned}
             </p>
@@ -95,7 +100,7 @@ function VideoItem({ item }) {
         ) : (
           <form onSubmit={finish} style={{ marginTop: 16, maxWidth: 560 }}>
             <label className="field-label" htmlFor={`learned-${item.id}`}>
-              What did you learn?
+              {video ? 'What did you learn?' : 'Your answer'}
             </label>
             <TypedOnly
               id={`learned-${item.id}`}
@@ -108,9 +113,9 @@ function VideoItem({ item }) {
             />
             <div className="row" style={{ marginTop: 12, justifyContent: 'space-between' }}>
               <span className="hint" style={{ margin: 0 }}>
-                {words} of {MIN_LEARNED_WORDS} words
+                {needed > 1 && `${words} of ${needed} words`}
               </span>
-              <button className="btn btn-primary btn-sm" disabled={busy || words < MIN_LEARNED_WORDS}>
+              <button className="btn btn-primary btn-sm" disabled={busy || words < needed}>
                 {busy && <Icon.spinner width={13} height={13} />}
                 Mark as complete
               </button>
@@ -162,7 +167,7 @@ export default function TrainingList({ items }) {
   return (
     <div className="bordered-list">
       {items.map((item) =>
-        item.kind === 'VIDEO' ? <VideoItem key={item.id} item={item} /> : <TaskItem key={item.id} item={item} />,
+        minWords(item.kind) ? <WrittenItem key={item.id} item={item} /> : <TaskItem key={item.id} item={item} />,
       )}
     </div>
   );

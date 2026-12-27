@@ -91,6 +91,8 @@ enum TrainingKind {
   TASK
   /// A YouTube video, finished by writing what was learnt.
   VIDEO
+  /// A question, finished by writing an answer of any length.
+  QUESTION
 }
 
 model User {
@@ -277,7 +279,7 @@ model TrainingProgress {
   id          String   @id @default(cuid())
   userId      String
   moduleId    String
-  /// What they wrote after a video. Null for a task.
+  /// What they wrote, for a video or a question. Null for a task.
   learned     String?
   completedAt DateTime @default(now())
 

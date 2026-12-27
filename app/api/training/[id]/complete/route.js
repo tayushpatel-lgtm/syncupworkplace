@@ -1,6 +1,6 @@
 import { prisma } from '../../../../../lib/db';
 import { apiUser } from '../../../../../lib/auth';
-import { MIN_LEARNED_WORDS, countWords, mayTake } from '../../../../../lib/training';
+import { countWords, mayTake, minWords } from '../../../../../lib/training';
 
 async function moduleFor(user, params) {
   const { id } = await params;
@@ -18,13 +18,19 @@ export async function POST(request, { params }) {
   if (!found) return Response.json(GONE, { status: 404 });
 
   let learned = null;
-  if (found.kind === 'VIDEO') {
+  const needed = minWords(found.kind);
+  if (needed) {
     const body = await request.json().catch(() => ({}));
     learned = String(body.learned || '').trim();
     const words = countWords(learned);
-    if (words < MIN_LEARNED_WORDS) {
+    if (words < needed) {
       return Response.json(
-        { error: `Write at least ${MIN_LEARNED_WORDS} words about what you learnt. You have ${words}.` },
+        {
+          error:
+            found.kind === 'VIDEO'
+              ? `Write at least ${needed} words about what you learnt. You have ${words}.`
+              : 'Write your answer first.',
+        },
         { status: 400 },
       );
     }
@@ -39,15 +45,15 @@ export async function POST(request, { params }) {
   return Response.json({ ok: true });
 }
 
-/** Untick a task. A finished video keeps what was written about it. */
+/** Untick a task. Anything finished in writing keeps what was written. */
 export async function DELETE(request, { params }) {
   const { user, error } = await apiUser();
   if (error) return error;
 
   const found = await moduleFor(user, params);
   if (!found) return Response.json(GONE, { status: 404 });
-  if (found.kind === 'VIDEO') {
-    return Response.json({ error: 'A finished video stays finished.' }, { status: 400 });
+  if (minWords(found.kind)) {
+    return Response.json({ error: 'A written answer stays finished.' }, { status: 400 });
   }
   await prisma.trainingProgress.deleteMany({ where: { userId: user.id, moduleId: found.id } });
   return Response.json({ ok: true });
