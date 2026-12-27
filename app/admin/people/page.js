@@ -1,6 +1,7 @@
 import { requireAdmin } from '../../../lib/auth';
 import { prisma } from '../../../lib/db';
 import { getSettings, capLabel } from '../../../lib/settings';
+import { UNFINISHED } from '../../../lib/offboard';
 import Shell from '../../../components/Shell';
 import { PageHead } from '../../../components/ui';
 import PeopleManager from './PeopleManager';
@@ -35,6 +36,12 @@ export default async function PeoplePage() {
     where: { status: { in: ['PENDING', 'PROGRESS'] } },
     _count: { _all: true },
   });
+  const unfinishedCounts = await prisma.task.groupBy({
+    by: ['assigneeId'],
+    where: { status: UNFINISHED },
+    _count: { _all: true },
+  });
+  const unfinishedBy = new Map(unfinishedCounts.map((c) => [c.assigneeId, c._count._all]));
   const openBy = new Map(openCounts.map((c) => [c.assigneeId, c._count._all]));
 
   return (
@@ -58,6 +65,7 @@ export default async function PeoplePage() {
           active: p.active,
           joinedAt: p.joinedAt.toISOString().slice(0, 10),
           openTasks: openBy.get(p.id) || 0,
+          unfinishedTasks: unfinishedBy.get(p.id) || 0,
         }))}
         defaultCheckInBy={settings.defaultCheckInBy}
         defaultMinPresentMinutes={settings.minPresentMinutes}

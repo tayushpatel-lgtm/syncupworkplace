@@ -11,6 +11,7 @@ import {
   Calendar,
   Clock,
   FileText,
+  GraduationCap,
   KeyRound,
   LayoutGrid,
   List,
@@ -25,6 +26,7 @@ import {
 const MY_WORK = [
   ['/', 'bolt', 'My day'],
   ['/tasks', 'list', 'My tasks'],
+  ['/training', 'training', 'Training'],
   ['/apps', 'grid', 'Apps'],
   ['/calendar', 'calendar', 'My calendar'],
   ['/leave', 'doc', 'My leave'],
@@ -37,6 +39,7 @@ const ADMINISTRATION = [
   ['/admin/attendance', 'clock', 'Attendance'],
   ['/admin/people', 'users', 'People'],
   ['/admin/tasks', 'list', 'Tasks'],
+  ['/admin/training', 'training', 'Training modules'],
   ['/admin/leave', 'doc', 'Leave'],
   ['/admin/insights', 'chart', 'Insights'],
   ['/admin/passwords', 'key', 'Passwords'],
@@ -55,6 +58,7 @@ const ICONS = {
   chart: BarChart3,
   key: KeyRound,
   gear: Settings,
+  training: GraduationCap,
 };
 
 const ROLE_LABEL = {

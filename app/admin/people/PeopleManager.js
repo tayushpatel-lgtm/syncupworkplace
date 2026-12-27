@@ -5,6 +5,8 @@ import { useRouter } from '../../../lib/useRouter';
 import { tracksAttendance } from '../../../lib/attendance-exempt';
 import { Icon } from '../../../components/Icons';
 import { Person, Modal, Switch } from '../../../components/ui';
+import DepartmentPicker from '../../../components/DepartmentPicker';
+import LeavePanel from './LeavePanel';
 
 const ROLES = [
   ['EMPLOYEE', 'Employee'],
@@ -38,22 +40,6 @@ function generatePassword(length = 14) {
   const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => PASSWORD_CHARS[b % PASSWORD_CHARS.length]).join('');
-}
-
-function DepartmentSelect({ value, departments, onChange, style }) {
-  // A legacy or hand-typed value that isn't in the managed list yet still
-  // needs to show up, so editing never silently blanks someone's department.
-  const options = value && !departments.includes(value) ? [value, ...departments] : departments;
-  return (
-    <select className="select" value={value} onChange={onChange} style={style}>
-      <option value="">No department</option>
-      {options.map((d) => (
-        <option key={d} value={d}>
-          {d}
-        </option>
-      ))}
-    </select>
-  );
 }
 
 export default function PeopleManager({
@@ -174,16 +160,16 @@ export default function PeopleManager({
     router.refresh();
   }
 
-  async function toggleActive() {
+  async function reactivate() {
     setActionBusy('active');
     setEditError('');
-    const res = await patch(editing.id, { active: !editing.active });
+    const res = await patch(editing.id, { active: true });
     setActionBusy('');
     if (!res.ok) {
       setEditError(res.error);
       return;
     }
-    setNotice(editing.active ? `${editing.name} can no longer sign in.` : `${editing.name} is back.`);
+    setNotice(`${editing.name} is back.`);
     close();
     router.refresh();
   }
@@ -268,10 +254,10 @@ export default function PeopleManager({
           <div className="grid-4" style={{ gap: 18, marginTop: 18 }}>
             <div>
               <label className="field-label">DEPARTMENT</label>
-              <DepartmentSelect
+              <DepartmentPicker
                 value={form.department}
                 departments={departments}
-                onChange={(e) => setForm({ ...form, department: e.target.value })}
+                onChange={(department) => setForm((cur) => ({ ...cur, department }))}
               />
             </div>
             <div>
@@ -417,10 +403,10 @@ export default function PeopleManager({
             <div className="grid-2" style={{ gap: 18, marginTop: 18 }}>
               <div>
                 <label className="field-label">DEPARTMENT</label>
-                <DepartmentSelect
+                <DepartmentPicker
                   value={draft.department}
                   departments={departments}
-                  onChange={(e) => setDraft({ ...draft, department: e.target.value })}
+                  onChange={(department) => setDraft((cur) => ({ ...cur, department }))}
                 />
               </div>
               <div>
@@ -518,22 +504,29 @@ export default function PeopleManager({
                   <Icon.key width={13} height={13} />
                   Set a password
                 </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${editing.active ? 'btn-danger' : ''}`}
-                  disabled={editing.id === currentUserId || actionBusy === 'active'}
-                  onClick={toggleActive}
-                  title={
-                    editing.id === currentUserId
-                      ? 'You cannot deactivate yourself'
-                      : editing.active
-                        ? 'Stop them signing in'
-                        : 'Let them sign in again'
-                  }
-                >
-                  {actionBusy === 'active' && <Icon.spinner width={13} height={13} />}
-                  {editing.active ? 'Deactivate' : 'Reactivate'}
-                </button>
+                {!editing.active && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={actionBusy === 'active'}
+                    onClick={reactivate}
+                    title="Let them sign in again"
+                  >
+                    {actionBusy === 'active' && <Icon.spinner width={13} height={13} />}
+                    Reactivate
+                  </button>
+                )}
+                {(editing.active || editing.unfinishedTasks > 0) && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-danger"
+                    disabled={editing.id === currentUserId || (editing.role === 'CEO' && !isCeo)}
+                    onClick={() => setView('leave')}
+                    title={editing.id === currentUserId ? 'You cannot remove yourself' : undefined}
+                  >
+                    {editing.active ? 'Remove from team' : 'Clear their tasks'}
+                  </button>
+                )}
               </div>
               <div className="row" style={{ gap: 8 }}>
                 <button type="button" className="btn" onClick={close}>
@@ -547,6 +540,30 @@ export default function PeopleManager({
             </div>
             {editError && <p className="error-line">{editError}</p>}
           </form>
+        )}
+      </Modal>
+
+      <Modal
+        open={!!editing && view === 'leave'}
+        onClose={close}
+        title={editing ? (editing.active ? `Remove ${editing.name}` : `Clear ${editing.name}'s tasks`) : ''}
+        description={
+          editing?.active
+            ? 'They will no longer be able to sign in. Attendance, reports and completed tasks are kept.'
+            : 'Completed tasks are kept.'
+        }
+      >
+        {editing && (
+          <LeavePanel
+            person={editing}
+            colleagues={people.filter((p) => p.active && p.id !== editing.id)}
+            onBack={() => setView('edit')}
+            onDone={(message) => {
+              setNotice(message);
+              close();
+              router.refresh();
+            }}
+          />
         )}
       </Modal>
 
