@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from '../../../lib/useRouter';
+import { tracksAttendance } from '../../../lib/attendance-exempt';
 import { Icon } from '../../../components/Icons';
 import { Person, Modal, Switch } from '../../../components/ui';
 
@@ -351,7 +352,7 @@ export default function PeopleManager({
                 <td className="muted">{p.department || '—'}</td>
                 <td>{ROLE_LABEL[p.role]}</td>
                 <td className="muted">{EMPLOYMENT_LABEL[p.employmentType]}</td>
-                <td className="num muted">{p.checkInBy || defaultCheckInBy}</td>
+                <td className="num muted">{tracksAttendance(p) ? p.checkInBy || defaultCheckInBy : '—'}</td>
                 <td className="num right">
                   <div className="row end" style={{ gap: 8 }}>
                     {!p.active && <span className="chip">inactive</span>}

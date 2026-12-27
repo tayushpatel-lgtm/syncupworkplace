@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireAdmin } from '../../../lib/auth';
 import { prisma } from '../../../lib/db';
+import { TRACKED_USER } from '../../../lib/attendance-exempt';
 import { getSettings, holidayKeySet, presentThresholdMinutes } from '../../../lib/settings';
 import { dayRoll, STATE_LABEL, STATE_TONE } from '../../../lib/roll';
 import { dayKey, rangeKeys, isWorkingDay, formatDuration, formatClock, shiftDay, formatDayLabel, timeKey } from '../../../lib/dates';
@@ -119,7 +120,7 @@ export default async function AttendancePage({ searchParams }) {
 
   const [people, attendance, sessions, leave] = await Promise.all([
     prisma.user.findMany({
-      where: { active: true },
+      where: { active: true, ...TRACKED_USER },
       select: { id: true, name: true, department: true, checkInBy: true, minPresentMinutes: true },
       orderBy: { name: 'asc' },
     }),

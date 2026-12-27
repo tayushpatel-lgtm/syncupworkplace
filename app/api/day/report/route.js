@@ -1,5 +1,6 @@
 import { prisma } from '../../../../lib/db';
 import { apiUser } from '../../../../lib/auth';
+import { attendanceBlocked } from '../../../../lib/attendance-exempt';
 import { getSettings } from '../../../../lib/settings';
 import { reconcileSessions, dayTotals, checkOut, setPointDone, sendCheckOutNotice } from '../../../../lib/day';
 import { dayKey, dayDate } from '../../../../lib/dates';
@@ -7,6 +8,8 @@ import { dayKey, dayDate } from '../../../../lib/dates';
 export async function POST(request) {
   const { user, error } = await apiUser();
   if (error) return error;
+  const blocked = attendanceBlocked(user);
+  if (blocked) return blocked;
 
   const { summary, closeDay, doneIds } = await request.json().catch(() => ({}));
   const settings = await getSettings();
