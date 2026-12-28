@@ -49,6 +49,24 @@ describe('training', () => {
     expect(undo.status).toBe(400);
   });
 
+  it('makes the notes optional when the word limit is off', async () => {
+    const { json } = await add({ title: 'Short video', kind: 'VIDEO', videoUrl: VIDEO, wordLimit: false });
+    expect((await finish(json.id, tech, { learned: 'nice' })).status).toBe(200);
+    expect((await finish(json.id, sales)).status).toBe(200);
+    const learned = async (p) =>
+      (await testDb.trainingProgress.findFirst({ where: { moduleId: json.id, userId: p.id } })).learned;
+    expect(await learned(tech)).toBe('nice');
+    expect(await learned(sales)).toBe(null);
+
+    // Editing something else leaves it off; it can be turned back on.
+    const edit = (body) => api(`/api/training/${json.id}`, { method: 'PATCH', cookie: ceo, body });
+    await edit({ title: 'Renamed video' });
+    const stored = () => testDb.trainingModule.findUnique({ where: { id: json.id } });
+    expect((await stored()).wordLimit).toBe(false);
+    await edit({ wordLimit: true });
+    expect((await stored()).wordLimit).toBe(true);
+  });
+
   it('takes a written answer of any length, but not an empty one', async () => {
     const { json } = await add({ title: 'Rate it', kind: 'QUESTION' });
     expect((await finish(json.id, tech, { learned: '  ' })).status).toBe(400);

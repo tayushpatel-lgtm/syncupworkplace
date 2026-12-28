@@ -18,10 +18,10 @@ export async function POST(request, { params }) {
   if (!found) return Response.json(GONE, { status: 404 });
 
   let learned = null;
-  const needed = minWords(found.kind);
-  if (needed) {
+  if (found.kind !== 'TASK') {
+    const needed = minWords(found);
     const body = await request.json().catch(() => ({}));
-    learned = String(body.learned || '').trim();
+    learned = String(body.learned || '').trim() || null;
     const words = countWords(learned);
     if (words < needed) {
       return Response.json(
@@ -52,7 +52,7 @@ export async function DELETE(request, { params }) {
 
   const found = await moduleFor(user, params);
   if (!found) return Response.json(GONE, { status: 404 });
-  if (minWords(found.kind)) {
+  if (found.kind !== 'TASK') {
     return Response.json({ error: 'A written answer stays finished.' }, { status: 400 });
   }
   await prisma.trainingProgress.deleteMany({ where: { userId: user.id, moduleId: found.id } });
