@@ -10,7 +10,7 @@ import VideoPreview from '../../../components/VideoPreview';
 
 const KIND_LABEL = { TASK: 'Task', VIDEO: 'Video', QUESTION: 'Written answer' };
 
-const BLANK = { title: '', description: '', kind: 'TASK', videoUrl: '', department: '' };
+const BLANK = { title: '', description: '', kind: 'TASK', videoUrl: '', wordLimit: true, department: '' };
 
 async function call(url, method, body) {
   const res = await fetch(url, {
@@ -86,9 +86,23 @@ function ModuleForm({ initial = BLANK, departments, submitLabel, onSubmit, onCan
             <p className="error-line">That is not a YouTube video link.</p>
           ) : (
             <p className="hint" style={{ fontSize: 12 }}>
-              Public or unlisted. To finish it, people write at least {MIN_LEARNED_WORDS} words about what they learnt.
+              Public or unlisted.
             </p>
           )}
+          <label className="check" style={{ marginTop: 14 }}>
+            <input
+              type="checkbox"
+              checked={form.wordLimit}
+              onChange={(e) => set({ wordLimit: e.target.checked })}
+            />
+            <span className="box">
+              <Icon.check width={12} height={12} strokeWidth={2.6} />
+            </span>
+            <span className="label">
+              <b>Ask for at least {MIN_LEARNED_WORDS} words</b>
+              <small>Turn this off to make the notes optional.</small>
+            </span>
+          </label>
           {youtubeId(form.videoUrl) && (
             <div style={{ marginTop: 14 }}>
               <VideoPreview url={form.videoUrl} title={form.title} />

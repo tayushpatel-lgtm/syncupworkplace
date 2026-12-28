@@ -21,6 +21,7 @@ export default async function TrainingPage() {
     description: m.description || '',
     kind: m.kind,
     videoUrl: m.videoUrl,
+    wordLimit: m.wordLimit,
     department: m.department,
     done: m.progress.length > 0,
     learned: m.progress[0]?.learned || '',

@@ -264,6 +264,8 @@ model TrainingModule {
   description String?
   kind        TrainingKind @default(TASK)
   videoUrl    String?
+  /// Videos only: false makes the write-up optional.
+  wordLimit   Boolean      @default(true)
   department  String?
   order       Int          @default(0)
   createdById String?

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from '../../lib/useRouter';
 import { countWords, minWords } from '../../lib/training';
 import { Icon } from '../../components/Icons';
+import LinkedText from '../../components/LinkedText';
 import VideoPreview from '../../components/VideoPreview';
 
 async function send(id, method, body) {
@@ -63,7 +64,7 @@ function WrittenItem({ item }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const words = countWords(text);
-  const needed = minWords(item.kind);
+  const needed = minWords(item);
   const video = item.kind === 'VIDEO';
 
   async function finish(e) {
@@ -83,14 +84,14 @@ function WrittenItem({ item }) {
           <b>{item.title}</b>
           {item.done && <span className="chip green">done</span>}
         </div>
-        {item.description && <small style={{ whiteSpace: 'pre-wrap' }}>{item.description}</small>}
+        {item.description && <small style={{ whiteSpace: 'pre-wrap' }}><LinkedText text={item.description} /></small>}
         {video && (
           <div style={{ marginTop: 14 }}>
             <VideoPreview url={item.videoUrl} title={item.title} />
           </div>
         )}
 
-        {item.done ? (
+        {item.done ? item.learned && (
           <div style={{ marginTop: 16, maxWidth: 560 }}>
             <span className="field-label">{video ? 'What you learnt' : 'Your answer'}</span>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -100,7 +101,7 @@ function WrittenItem({ item }) {
         ) : (
           <form onSubmit={finish} style={{ marginTop: 16, maxWidth: 560 }}>
             <label className="field-label" htmlFor={`learned-${item.id}`}>
-              {video ? 'What did you learn?' : 'Your answer'}
+              {!video ? 'Your answer' : needed ? 'What did you learn?' : 'What did you learn? — optional'}
             </label>
             <TypedOnly
               id={`learned-${item.id}`}
@@ -155,7 +156,7 @@ function TaskItem({ item }) {
         </span>
         <span className="label">
           <b>{item.title}</b>
-          {item.description && <small style={{ whiteSpace: 'pre-wrap' }}>{item.description}</small>}
+          {item.description && <small style={{ whiteSpace: 'pre-wrap' }}><LinkedText text={item.description} /></small>}
           {error && <span className="error-line" role="alert">{error}</span>}
         </span>
       </label>
@@ -167,7 +168,7 @@ export default function TrainingList({ items }) {
   return (
     <div className="bordered-list">
       {items.map((item) =>
-        minWords(item.kind) ? <WrittenItem key={item.id} item={item} /> : <TaskItem key={item.id} item={item} />,
+        item.kind !== 'TASK' ? <WrittenItem key={item.id} item={item} /> : <TaskItem key={item.id} item={item} />,
       )}
     </div>
   );

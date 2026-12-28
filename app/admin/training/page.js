@@ -59,6 +59,7 @@ export default async function AdminTrainingPage() {
           description: m.description || '',
           kind: m.kind,
           videoUrl: m.videoUrl || '',
+          wordLimit: m.wordLimit,
           department: m.department || '',
         }))}
         team={team}
